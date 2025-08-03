@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RM TECH - Earn Points</title>
+    <style>
+        /* --- Google Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        /* --- Global Styles & Variables --- */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #17a2b8;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #1e1e2f;
+            --background-color: #12121e;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e2f;
+            --border-color: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 950px;
+            background-color: var(--background-color);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- Login Screen --- */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            height: 100%;
+        }
+
+        #login-screen .logo {
+            margin-bottom: 40px;
+        }
+
+        #login-screen h2 {
+            margin-bottom: 20px;
+            color: var(--light-color);
+        }
+
+        #login-screen p {
+            margin-bottom: 30px;
+            color: var(--text-color);
+            text-align: center;
+        }
+        
+        #login-screen input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #2a2a3a;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--light-color);
+            font-size: 16px;
+        }
+         #login-screen input::placeholder {
+            color: #888;
+        }
+
+        /* --- Main App Screen --- */
+        #main-app {
+            display: none; /* Initially hidden */
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--light-color);
+        }
+        
+        .logo svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info #user-id-display {
+            font-size: 14px;
+            color: var(--text-color);
+        }
+
+        .user-info #points-display {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+        
+        /* --- Main Content --- */
+        main {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+         /* Scrollbar styling */
+        main::-webkit-scrollbar {
+          width: 5px;
+        }
+        main::-webkit-scrollbar-track {
+          background: var(--background-color);
+        }
+        main::-webkit-scrollbar-thumb {
+          background: var(--primary-color);
+          border-radius: 5px;
+        }
+
+        /* --- Sections --- */
+        .section {
+            display: none; /* Hidden by default */
+        }
+        .section.active {
+            display: block;
+        }
+
+        /* --- Tasks Section --- */
+        #tasks-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .task-item {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.1);
+        }
+
+        .task-item-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-visit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-visit:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-submit {
+            background-color: var(--success-color);
+            color: white;
+        }
+        .btn-submit:hover {
+            background-color: #1e7e34;
+        }
+
+        .btn-submit:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        /* --- Withdraw Section --- */
+        #withdraw-section form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+        }
+        
+        #withdraw-section h3 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: var(--light-color);
+        }
+        
+        #withdraw-section label {
+            font-size: 14px;
+            margin-bottom: -10px;
+        }
+
+        #withdraw-section input {
+            width: 100%;
+            padding: 12px;
+            background-color: #2a2a3a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--light-color);
+            font-size: 16px;
+        }
+        
+        .btn-withdraw {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 15px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+         .btn-withdraw:hover {
+            background-color: #117a8b;
+        }
+        
+        #min-withdraw-info {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* --- Ads Section --- */
+        .ad-section {
+            padding: 15px 0; /* Adjusted padding */
+            text-align: center;
+            background-color: var(--card-bg);
+            margin-top: auto;
+            width: 100%;
+            overflow: hidden; /* Prevents oversized ads from breaking layout */
+        }
+
+        /* --- Toast Notification --- */
+        #toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s, bottom 0.3s;
+            font-size: 14px;
+        }
+
+        #toast.show {
+            opacity: 1;
+            visibility: visible;
+            bottom: 100px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Login Screen -->
+        <div id="login-screen">
+            <div class="logo">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#007BFF" d="M100,0 C155.228,0 200,44.772 200,100 C200,155.228 155.228,200 100,200 C44.772,200 0,155.228 0,100 C0,44.772 44.772,0 100,0 Z" />
+                    <text x="50" y="130" font-family="Roboto, sans-serif" font-size="80" font-weight="bold" fill="#FFFFFF">RM</text>
+                </svg>
+            </div>
+            <h2>RM TECH-এ স্বাগতম</h2>
+            <p>শুরু করার জন্য আপনার ইউজার নম্বর লিখুন। এই নম্বরটি আপনার পয়েন্ট এবং অগ্রগতি সংরক্ষণ করতে ব্যবহৃত হবে।</p>
+            <input type="text" id="user-number-input" placeholder="আপনার ইউজার নম্বর দিন">
+            <button class="btn btn-visit" id="login-btn">প্রবেশ করুন</button>
+        </div>
+
+        <!-- Main App Screen -->
+        <div id="main-app">
+            <header>
+                <div class="logo">
+                    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                       <path fill="#007BFF" d="M100,0 C155.228,0 200,44.772 200,100 C200,155.228 155.228,200 100,200 C44.772,200 0,155.228 0,100 C0,44.772 44.772,0 100,0 Z" />
+                       <text x="50" y="130" font-family="Roboto, sans-serif" font-size="80" font-weight="bold" fill="#FFFFFF">RM</text>
+                    </svg>
+                </div>
+                <div class="user-info">
+                    <div id="user-id-display">ইউজার: লোড হচ্ছে...</div>
+                    <div id="points-display">পয়েন্ট: 0</div>
+                </div>
+            </header>
+
+            <main>
+                <!-- Tasks Section -->
+                <section id="tasks-section" class="section active">
+                    <div id="tasks-container">
+                        <!-- Tasks will be dynamically inserted here -->
+                    </div>
+                     <div class="ad-section" id="task-ad-section">
+                        <!-- Adsterra Banner Ad START -->
+                        <script type="text/javascript">
+                          atOptions = {
+                            'key' : 'ad72c0c57395c38f8f409dbae6d35bda',
+                            'format' : 'iframe',
+                            'height' : 90,
+                            'width' : 728,
+                            'params' : {}
+                          };
+                        </script>
+                        <script type="text/javascript" src="//www.highperformanceformat.com/ad72c0c57395c38f8f409dbae6d35bda/invoke.js"></script>
+                        <!-- Adsterra Banner Ad END -->
+                     </div>
+                </section>
+
+                <!-- Withdraw Section -->
+                <section id="withdraw-section" class="section">
+                    <form id="withdraw-form">
+                        <h3>পয়েন্ট উইথড্র</h3>
+                        <label for="binance-uid">Binance UID</label>
+                        <input type="text" id="binance-uid" placeholder="আপনার Binance Pay ID" required>
+                        
+                        <label for="withdraw-points">পয়েন্টের পরিমাণ</label>
+                        <input type="number" id="withdraw-points" placeholder="কত পয়েন্ট উইথড্র করবেন" required>
+                        
+                        <button type="submit" class="btn btn-withdraw">সাবমিট করুন</button>
+                    </form>
+                    <p id="min-withdraw-info">ন্যূনতম ১০ পয়েন্ট উইথড্র করা যাবে।</p>
+                    <div class="ad-section" id="telegram-ad-section">
+                        <!-- Adsterra Banner Ad START -->
+                        <script type="text/javascript">
+                          atOptions = {
+                            'key' : 'ad72c0c57395c38f8f409dbae6d35bda',
+                            'format' : 'iframe',
+                            'height' : 90,
+                            'width' : 728,
+                            'params' : {}
+                          };
+                        </script>
+                        <script type="text/javascript" src="//www.highperformanceformat.com/ad72c0c57395c38f8f409dbae6d35bda/invoke.js"></script>
+                        <!-- Adsterra Banner Ad END -->
+                    </div>
+                </section>
+            </main>
+
+            <nav>
+                <button class="nav-btn active" data-section="tasks-section">টাস্ক</button>
+                <button class="nav-btn" data-section="withdraw-section">উইথড্র</button>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONFIGURATION ---
+            const TELEGRAM_BOT_TOKEN = '7898689579:AAGYfU-ShiJeOWSY29b6SLYJU6EESlA1_Qs';
+            const TELEGRAM_CHAT_ID = '@NomadicGgmkg'; // Important: Use numeric chat ID for private channels (e.g., -100123456789)
+            const MIN_WITHDRAWAL_POINTS = 10;
+            
+            const TASKS = [
+                { id: 1, url: 'https://www.profitableratecpm.com/fs6p6vavw?key=28fa5a0b91969a64632db8eb593f8d0c' },
+                { id: 2, url: 'https://www.profitableratecpm.com/n9hsz2828b?key=f519d9690a93b0635ed5ac70595d553b' },
+                { id: 3, url: 'https://www.profitableratecpm.com/fs6p6vavw?key=28fa5a0b91969a64632db8eb593f8d0c' },
+                { id: 4, url: 'https://www.profitableratecpm.com/u0773igmj8?key=5c9d3f10311a18ce5762ede5e4db2b19' },
+                { id: 5, url: 'https://www.profitableratecpm.com/rdv0d1zci?key=7082146639c4a33ac44aa5cabfabac40' },
+                { id: 6, url: 'https://www.profitableratecpm.com/ih0p152n?key=ab5f5ba2d81dd9efb43936d9fce25f99' },
+                { id: 7, url: 'https://www.profitableratecpm.com/kir5nbjt4y?key=ea3b6b8955970948ca78193c9690be09' },
+                { id: 8, url: 'https://www.profitableratecpm.com/kir5nbjt4y?key=ea3b6b8955970948ca78193c9690be09' },
+                { id: 9, url: 'https://www.profitableratecpm.com/j7cxai3jp4?key=10ab0b4632d84c6e01e93803fdf3eb59' },
+                { id: 10, url: 'https://www.profitableratecpm.com/kpzggm99r?key=9ffd9b39a76d2a303a5acf081dc72687' },
+            ];
+
+            // --- DOM ELEMENTS ---
+            const loginScreen = document.getElementById('login-screen');
+            const mainApp = document.getElementById('main-app');
+            const loginBtn = document.getElementById('login-btn');
+            const userNumberInput = document.getElementById('user-number-input');
+            
+            const userIdDisplay = document.getElementById('user-id-display');
+            const pointsDisplay = document.getElementById('points-display');
+            const tasksContainer = document.getElementById('tasks-container');
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const sections = document.querySelectorAll('.section');
+            const withdrawForm = document.getElementById('withdraw-form');
+            const toast = document.getElementById('toast');
+            
+            // --- STATE MANAGEMENT ---
+            let state = {
+                userNumber: null,
+                points: 0,
+                completedTasksToday: []
+            };
+
+            // --- FUNCTIONS ---
+            
+            function showToast(message, type = 'success') {
+                toast.textContent = message;
+                toast.style.backgroundColor = type === 'success' ? 'var(--success-color)' : 'var(--danger-color)';
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            function getTodayDateString() {
+                const today = new Date();
+                return today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+            }
+
+            function loadState() {
+                const userNumber = localStorage.getItem('rm_tech_userNumber');
+                if (userNumber) {
+                    state.userNumber = userNumber;
+                    const savedState = JSON.parse(localStorage.getItem(`rm_tech_state_${userNumber}`));
+                    
+                    if (savedState) {
+                        // Reset tasks if it's a new day
+                        if (savedState.date !== getTodayDateString()) {
+                            state.points = savedState.points;
+                            state.completedTasksToday = [];
+                            saveState();
+                        } else {
+                            state.points = savedState.points;
+                            state.completedTasksToday = savedState.completedTasksToday;
+                        }
+                    }
+                    return true; // User exists
+                }
+                return false; // No user logged in
+            }
+
+            function saveState() {
+                const dataToSave = {
+                    points: state.points,
+                    completedTasksToday: state.completedTasksToday,
+                    date: getTodayDateString()
+                };
+                localStorage.setItem(`rm_tech_state_${state.userNumber}`, JSON.stringify(dataToSave));
+                localStorage.setItem('rm_tech_userNumber', state.userNumber);
+            }
+
+            function updateUI() {
+                userIdDisplay.textContent = `ইউজার: ${state.userNumber}`;
+                pointsDisplay.textContent = `পয়েন্ট: ${state.points}`;
+                renderTasks();
+            }
+
+            function renderTasks() {
+                tasksContainer.innerHTML = '';
+                const availableTasks = TASKS.filter(task => !state.completedTasksToday.includes(task.id));
+                
+                if (availableTasks.length === 0) {
+                    tasksContainer.innerHTML = '<p style="text-align: center;">আজকের জন্য আপনার সব টাস্ক সম্পন্ন হয়েছে!</p>';
+                    return;
+                }
+
+                availableTasks.forEach(task => {
+                    const taskEl = document.createElement('div');
+                    taskEl.className = 'task-item';
+                    taskEl.innerHTML = `
+                        <span class="task-item-name">টাস্ক #${task.id}</span>
+                        <button class="btn btn-visit" data-task-id="${task.id}" data-url="${task.url}">ভিজিট করুন</button>
+                    `;
+                    tasksContainer.appendChild(taskEl);
+                });
+            }
+
+            function handleTaskVisit(e) {
+                const button = e.target;
+                const url = button.dataset.url;
+                const taskId = parseInt(button.dataset.taskId);
+
+                // Open the link in a new tab
+                window.open(url, '_blank');
+
+                // Change the button to a submit button
+                button.textContent = 'সাবমিট করুন';
+                button.classList.remove('btn-visit');
+                button.classList.add('btn-submit');
+            }
+            
+            function handleTaskSubmit(e) {
+                 const button = e.target;
+                 const taskId = parseInt(button.dataset.taskId);
+                 
+                 // Add point and mark as completed
+                 state.points += 1;
+                 state.completedTasksToday.push(taskId);
+                 
+                 saveState();
+                 updateUI();
+                 
+                 showToast('১ পয়েন্ট যোগ হয়েছে!', 'success');
+            }
+            
+            async function handleWithdraw(e) {
+                e.preventDefault();
+                const binanceUID = document.getElementById('binance-uid').value.trim();
+                const pointsToWithdraw = parseInt(document.getElementById('withdraw-points').value);
+
+                if (!binanceUID || !pointsToWithdraw) {
+                    showToast('অনুগ্রহ করে সমস্ত তথ্য পূরণ করুন।', 'danger');
+                    return;
+                }
+                if (pointsToWithdraw < MIN_WITHDRAWAL_POINTS) {
+                    showToast(`ন্যূনতম ${MIN_WITHDRAWAL_POINTS} পয়েন্ট উইথড্র করতে হবে।`, 'danger');
+                    return;
+                }
+                if (pointsToWithdraw > state.points) {
+                    showToast('আপনার অ্যাকাউন্টে পর্যাপ্ত পয়েন্ট নেই।', 'danger');
+                    return;
+                }
+
+                const message = `
+🎉 **RM TECH - নতুন উইথড্র অনুরোধ!** 🎉
+-------------------------------------
+**ইউজার নম্বর:** \`${state.userNumber}\`
+**Binance UID:** \`${binanceUID}\`
+**পয়েন্টের পরিমাণ:** ${pointsToWithdraw}
+-------------------------------------
+*তারিখ:* ${new Date().toLocaleString('bn-BD')}
+                `;
+
+                const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+                const submitButton = e.target.querySelector('button');
+                submitButton.disabled = true;
+                submitButton.textContent = 'পাঠানো হচ্ছে...';
+                
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            chat_id: TELEGRAM_CHAT_ID,
+                            text: message,
+                            parse_mode: 'Markdown',
+                        }),
+                    });
+
+                    const result = await response.json();
+
+                    if (result.ok) {
+                        state.points -= pointsToWithdraw;
+                        saveState();
+                        updateUI();
+                        showToast('আপনার উইথড্র অনুরোধ সফলভাবে পাঠানো হয়েছে!', 'success');
+                        withdrawForm.reset();
+                    } else {
+                        throw new Error(result.description);
+                    }
+                } catch (error) {
+                    console.error('Telegram API Error:', error);
+                    showToast('উইথড্র অনুরোধ পাঠাতে সমস্যা হয়েছে।', 'danger');
+                } finally {
+                     submitButton.disabled = false;
+                     submitButton.textContent = 'সাবমিট করুন';
+                }
+            }
+
+            // --- EVENT LISTENERS ---
+            
+            tasksContainer.addEventListener('click', (e) => {
+                if(e.target.matches('.btn-visit')){
+                    handleTaskVisit(e);
+                } else if (e.target.matches('.btn-submit')){
+                    handleTaskSubmit(e);
+                }
+            });
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Update button active state
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    // Show the correct section
+                    const sectionId = button.dataset.section;
+                    sections.forEach(section => {
+                        if (section.id === sectionId) {
+                            section.classList.add('active');
+                        } else {
+                            section.classList.remove('active');
+                        }
+                    });
+                });
+            });
+            
+            loginBtn.addEventListener('click', () => {
+                const userNumber = userNumberInput.value.trim();
+                if (userNumber) {
+                    state.userNumber = userNumber;
+                    localStorage.setItem('rm_tech_userNumber', userNumber);
+                    
+                    loginScreen.style.display = 'none';
+                    mainApp.style.display = 'flex';
+                    
+                    loadState();
+                    updateUI();
+                } else {
+                    showToast('দয়া করে একটি ইউজার নম্বর দিন।', 'danger');
+                }
+            });
+
+            withdrawForm.addEventListener('submit', handleWithdraw);
+
+
+            // --- INITIALIZATION ---
+            function init() {
+                if (loadState()) {
+                    // User is already logged in
+                    loginScreen.style.display = 'none';
+                    mainApp.style.display = 'flex';
+                    updateUI();
+                } else {
+                    // Show login screen
+                    loginScreen.style.display = 'flex';
+                    mainApp.style.display = 'none';
+                }
+            }
+            
+            init();
+
+        });
+    </script>
+
+    <!-- Adsterra Pop-under Ad -->
+    <script type='text/javascript' src='//pl27322706.profitableratecpm.com/f9/0d/c9/f90dc9b06655d9fba3c0b0c252c40f6e.js'></script>
+    
+    <!-- Adsterra Social Bar Ad -->
+    <script type='text/javascript' src='//pl27322699.profitableratecpm.com/cc/42/22/cc422294b6b720b7855d723c15d54d40.js'></script>
+
+</body>
+</html>
